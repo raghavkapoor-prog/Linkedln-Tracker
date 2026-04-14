@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      width: 320px;
+      background: #fff;
+      color: #1a1a1a;
+    }
+
+    .header {
+      background: #0a66c2;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header svg { flex-shrink: 0; }
+    .header-text h1 { font-size: 14px; font-weight: 600; color: #fff; }
+    .header-text p { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 1px; }
+
+    .section { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; }
+    .section:last-child { border-bottom: none; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s;
+    }
+    input:focus { border-color: #0a66c2; }
+
+    .btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .btn-primary { background: #0a66c2; color: #fff; }
+    .btn-secondary { background: #f3f2ef; color: #333; }
+    .btn-green { background: #057642; color: #fff; }
+
+    .status {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      display: none;
+    }
+    .status.success { background: #e8f5ee; color: #057642; display: block; }
+    .status.error { background: #fde8e8; color: #b91c1c; display: block; }
+    .status.info { background: #e8f0fa; color: #0a66c2; display: block; }
+    .status.warn { background: #fff7e6; color: #92400e; display: block; }
+
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    .row .btn { flex: 1; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .metric {
+      background: #f8f8f8;
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .metric-label { font-size: 10px; color: #888; font-weight: 600; text-transform: uppercase; }
+    .metric-val { font-size: 18px; font-weight: 700; color: #0a66c2; margin-top: 1px; }
+
+    .hint { font-size: 11px; color: #888; margin-top: 6px; line-height: 1.5; }
+
+    .saved-tag {
+      display: inline-block;
+      background: #e8f5ee;
+      color: #057642;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-left: 6px;
+    }
+
+    .step {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .step-num {
+      width: 18px;
+      height: 18px;
+      background: #0a66c2;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-text { font-size: 12px; color: #444; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+  </svg>
+  <div class="header-text">
+    <h1>LinkedIn Tracker</h1>
+    <p>Team analytics sync</p>
+  </div>
+</div>
+
+<!-- Setup section -->
+<div class="section" id="setup-section">
+  <label>Tracker URL <span id="saved-tag" class="saved-tag" style="display:none">Saved</span></label>
+  <input id="tracker-url" type="url" placeholder="https://your-app.vercel.app" />
+  <div style="margin-top:8px;">
+    <label>Your name (shown in tracker)</label>
+    <input id="member-name" type="text" placeholder="e.g. Priya, Rahul" />
+  </div>
+  <div class="row">
+    <button class="btn btn-primary" id="save-btn">Save settings</button>
+    <button class="btn btn-secondary" id="open-tracker-btn">Open tracker</button>
+  </div>
+  <div id="setup-status" class="status"></div>
+</div>
+
+<!-- Scrape section -->
+<div class="section" id="scrape-section">
+  <label>Capture this page</label>
+  <p class="hint">Open any LinkedIn post's analytics panel, then click Capture below.</p>
+
+  <div id="metric-preview" class="metric-grid" style="display:none;"></div>
+
+  <div class="row" style="margin-top:10px;">
+    <button class="btn btn-green" id="capture-btn">⚡ Capture & sync</button>
+  </div>
+  <div id="scrape-status" class="status"></div>
+</div>
+
+<!-- How to use -->
+<div class="section">
+  <label>How to capture a post</label>
+  <div style="margin-top:8px;">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Go to <strong>linkedin.com</strong> and find your post</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Click the <strong>impression count</strong> below your post to open analytics</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Click <strong>Capture &amp; sync</strong> above — done!</div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:6px;">The extension auto-detects analytics pages and can sync automatically too.</p>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
